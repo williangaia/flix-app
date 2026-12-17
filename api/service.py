@@ -2,7 +2,6 @@ import requests
 
 
 class Auth:
-
     def __init__(self):
         self.__base_url = 'http://127.0.0.1:8000/api/v1/'
         self.__auth_url = f'{self.__base_url}authentication/token/'
@@ -20,5 +19,5 @@ class Auth:
             return auth_response.json()
 
         return {
-            'error': f'Erro ao autenticar. Status code {auth_response.status_code}'
+            'error': f'Erro ao autenticar: {auth_response.status_code}',
         }
