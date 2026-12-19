@@ -1,16 +1,19 @@
 import streamlit as st
 
-from api.service import Auth
+from login.service import login
 
 
-def login(username, password):
-    auth_service = Auth()
-    response = auth_service.get_token(
-        username=username,
-        password=password,
+def show_login():
+    st.title('Login')
+
+    username = st.text_input('Usuário')
+    password = st.text_input(
+        label='Senha',
+        type='password',
     )
-    if response.get('error'):
-        st.error(f'Falha ao realizar login: {response.get("error")}')
-    else:
-        st.session_state.token = response.get('access')
-        st.rerun()
+
+    if st.button('Login'):
+        login(
+            username=username,
+            password=password,
+        )
