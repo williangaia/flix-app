@@ -10,7 +10,7 @@ class ActorRepository:
         self.__actors_url = f'{self.__base_url}actors'
         self.__headers = {'Authorization': f'Bearer {st.session_state.token}'}
 
-    def get_actor(self):
+    def get_actors(self):
         response = requests.get(
             url=self.__actors_url,
             headers=self.__headers,
