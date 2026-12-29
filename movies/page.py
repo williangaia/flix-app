@@ -1,28 +1,69 @@
+from datetime import datetime
+
 import pandas as pd
 import streamlit as st
 from st_aggrid import AgGrid
 
-movies = [
-    {
-        'id': 1,
-        'name': 'Titanic',
-    },
-    {
-        'id': 2,
-        'name': 'Os Mercenários',
-    },
-    {
-        'id': 3,
-        'name': 'De volta para o futuro',
-    },
-]
+from actors.service import ActorService
+from genres.service import GenreService
+from movies.service import MovieService
 
 
 def show_movies():
-    st.write('Lista de Filmes:')
+    movie_service = MovieService()
+    movies = movie_service.get_movies()
 
-    AgGrid(
-        data=pd.DataFrame(movies),
-        reload_data=True,
-        key='movies_grid',
+    if movies:
+        st.write('Lista de Filmes:')
+
+        movies_df = pd.json_normalize(movies)
+        movies_df = movies_df.drop(columns=['actors', 'genre.id'])
+
+        AgGrid(
+            data=movies_df,
+            reload_data=True,
+            key='movies_grid',
+        )
+    else:
+        st.warning('Nenhum filme encontrado.')
+
+    st.title('Cadastrar Novo Filme')
+    title = st.text_input('Título')
+
+    release_date = st.date_input(
+        label='Data de Lançamento',
+        value=datetime.today(),
+        min_value=datetime(1900, 1, 1).date(),
+        max_value=datetime.today(),
+        format='DD/MM/YYYY',
     )
+
+    genre_service = GenreService()
+    genres = genre_service.get_genres()
+    genre_names = {genre['name']: genre['id'] for genre in genres}
+    selected_genre_name = st.selectbox('Gênero', list(genre_names.keys()))
+
+    actor_service = ActorService()
+    actors = actor_service.get_actors()
+    actors_names = {actor['name']: actor['id'] for actor in actors}
+    selected_actors_names = st.multiselect(
+        'Atores/Atrizes', list(actors_names.keys())
+    )
+    selected_actors_ids = [
+        actors_names[name] for name in selected_actors_names
+    ]
+
+    synopsis = st.text_area('Sinopse')
+
+    if st.button('Cadastrar'):
+        new_movie = movie_service.create_movie(
+            title=title,
+            release_date=release_date,
+            genre=genre_names[selected_genre_name],
+            actors=selected_actors_ids,
+            synopsis=synopsis,
+        )
+        if new_movie:
+            st.rerun()
+        else:
+            st.error('Erro ao cadastrar o filme. Verifique os campos.')
