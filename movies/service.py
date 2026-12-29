@@ -17,3 +17,6 @@ class MovieService:
             synopsis=synopsis,
         )
         return self.movie_repository.create_movie(movie)
+
+    def get_movie_stats(self):
+        return self.movie_repository.get_movie_stats()
